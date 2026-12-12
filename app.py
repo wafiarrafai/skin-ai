@@ -4,36 +4,28 @@ import numpy as np
 import tensorflow as tf
 import gradio as gr
 
+
 # ==========================================
-# 1. LOAD MODEL
+# 1. LOAD MODEL DARI HUGGING FACE
 # ==========================================
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_DIR = os.path.join(BASE_DIR, "models")
+import os
+import numpy as np
+import tensorflow as tf
+import gradio as gr
+from huggingface_hub import hf_hub_download
 
-SKIN_MODEL_PATH = os.path.join(
-    MODEL_DIR, "finetuned_skin_model.keras"
+REPO_ID = "wafiarrafai/skin-ai-model"
+
+SKIN_MODEL_PATH = hf_hub_download(
+    repo_id=REPO_ID,
+    filename="finetuned_skin_model.keras"
 )
-
-ACNE_MODEL_PATH = os.path.join(
-    MODEL_DIR, "acne_model_final.keras"
-)
-
-if not os.path.exists(SKIN_MODEL_PATH):
-    raise FileNotFoundError(
-        f"Skin model tidak ditemukan: {SKIN_MODEL_PATH}"
-    )
-
-if not os.path.exists(ACNE_MODEL_PATH):
-    raise FileNotFoundError(
-        f"Acne model tidak ditemukan: {ACNE_MODEL_PATH}"
-    )
 
 model = tf.keras.models.load_model(SKIN_MODEL_PATH)
-acne_model = tf.keras.models.load_model(ACNE_MODEL_PATH)
 
 print("Skin model berhasil dimuat!")
-print("Acne model berhasil dimuat!")
+
 
 
 # ==========================================
@@ -302,15 +294,3 @@ if __name__ == "__main__":
         server_name="0.0.0.0",
         server_port=port
     )
-import os
-import gdown
-
-MODEL_PATH = "finetuned_skin_model.keras"
-
-if not os.path.exists(MODEL_PATH):
-    url = "https://drive.google.com/file/d/1gIzuUGC5G6e8pDBfzxmsGC5N7ZLj8Y2h/view?usp=drive_link"
-    gdown.download(url, MODEL_PATH, quiet=False)
-
-from tensorflow.keras.models import load_model
-
-model = load_model(MODEL_PATH)
