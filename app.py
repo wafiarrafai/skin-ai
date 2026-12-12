@@ -412,29 +412,42 @@ if st.button(
                 </div>
                 """, unsafe_allow_html=True)
 
-            # SKINCARE RECOMMENDATIONS
+# SKINCARE RECOMMENDATIONS
 
-            st.markdown("""
-            <div class="section-title">
-                🧴 SKINCARE RECOMMENDATION
-            </div>
-            """, unsafe_allow_html=True)
+st.markdown("""
+<div class="section-title">
+    🧴 SKINCARE RECOMMENDATION
+</div>
+""", unsafe_allow_html=True)
 
-            st.markdown(f"""
-            <div class="result-card">
-                <p><b>🧼 Cleanser</b><br>
-                {skin_info['cleanser']}</p>
+with st.container(border=True):
 
-                <p><b>💧 Moisturizer</b><br>
-                {skin_info['moisturizer']}</p>
+    st.markdown("### 🫧 Cleanser")
+    st.write(skin_info["cleanser"])
 
-                <p><b>☀️ Sunscreen</b><br>
-                {skin_info['sunscreen']}</p>
+    st.divider()
 
-                <p><b>✨ Recommended Ingredients</b><br>
-                {", ".join(skin_info['ingredients'])}</p>
-            </div>
-            """, unsafe_allow_html=True)
+    st.markdown("### 💧 Moisturizer")
+    st.write(skin_info["moisturizer"])
+
+    st.divider()
+
+    st.markdown("### ☀️ Sunscreen")
+    st.write(skin_info["sunscreen"])
+
+    st.divider()
+
+    st.markdown("### ✨ Recommended Ingredients")
+
+    ingredients = skin_info["ingredients"]
+
+    st.write(" • ".join(ingredients))
+
+st.markdown("### 💗 Additional Care")
+
+for item in additional:
+    st.markdown(f"- {item}")
+
 
             st.markdown("### 💗 Additional Care")
 
