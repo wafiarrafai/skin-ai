@@ -412,57 +412,40 @@ if st.button(
                 </div>
                 """, unsafe_allow_html=True)
 
-# SKINCARE RECOMMENDATIONS
 
-st.markdown("""
-<div class="section-title">
-    🧴 SKINCARE RECOMMENDATION
-</div>
-""", unsafe_allow_html=True)
+            # SKINCARE RECOMMENDATIONS
 
-with st.container(border=True):
+            st.markdown(
+                '<div class="section-title">🧴 SKINCARE RECOMMENDATION</div>',
+                unsafe_allow_html=True
+            )
 
-    st.markdown("### 🫧 Cleanser")
-    st.write(skin_info["cleanser"])
+            with st.container(border=True):
 
-    st.divider()
+                st.markdown("### 🫧 Cleanser")
+                st.write(skin_info["cleanser"])
 
-    st.markdown("### 💧 Moisturizer")
-    st.write(skin_info["moisturizer"])
+                st.divider()
 
-    st.divider()
+                st.markdown("### 💧 Moisturizer")
+                st.write(skin_info["moisturizer"])
 
-    st.markdown("### ☀️ Sunscreen")
-    st.write(skin_info["sunscreen"])
+                st.divider()
 
-    st.divider()
+                st.markdown("### ☀️ Sunscreen")
+                st.write(skin_info["sunscreen"])
 
-    st.markdown("### ✨ Recommended Ingredients")
+                st.divider()
 
-    ingredients = skin_info["ingredients"]
-
-    st.write(" • ".join(ingredients))
-
-st.markdown("### 💗 Additional Care")
-
-for item in additional:
-    st.markdown(f"- {item}")
-
+                st.markdown("### ✨ Recommended Ingredients")
+                st.write(" • ".join(skin_info["ingredients"]))
 
             st.markdown("### 💗 Additional Care")
 
             for item in additional:
                 st.markdown(f"- {item}")
 
-            st.info(
-                "Catatan: Hasil ini merupakan estimasi AI untuk tujuan "
-                "edukasi, bukan diagnosis medis. Confidence bukan ukuran "
-                "akurasi medis. Konsultasikan dengan dokter kulit "
-                "jika diperlukan."
-            )
-
         except Exception as exc:
-
             st.error(
                 f"Terjadi kesalahan saat analisis: {exc}"
             )
