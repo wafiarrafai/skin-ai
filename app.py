@@ -3,29 +3,35 @@ import os
 import numpy as np
 import tensorflow as tf
 import gradio as gr
-
-
-# ==========================================
-# 1. LOAD MODEL DARI HUGGING FACE
-# ==========================================
-
-import os
-import numpy as np
-import tensorflow as tf
-import gradio as gr
 from huggingface_hub import hf_hub_download
 
+# ==========================================
+# 1. LOAD DUA MODEL DARI HUGGING FACE
+# ==========================================
+
 REPO_ID = "wafiarrafai/skin-ai-model"
+
+print("Mengunduh model Skin Type...")
 
 SKIN_MODEL_PATH = hf_hub_download(
     repo_id=REPO_ID,
     filename="finetuned_skin_model.keras"
 )
 
+print("Mengunduh model Acne...")
+
+ACNE_MODEL_PATH = hf_hub_download(
+    repo_id=REPO_ID,
+    filename="acne_model_final.keras"
+)
+
+print("Memuat kedua model...")
+
 model = tf.keras.models.load_model(SKIN_MODEL_PATH)
+acne_model = tf.keras.models.load_model(ACNE_MODEL_PATH)
 
-print("Skin model berhasil dimuat!")
-
+print("Skin Type Model berhasil dimuat!")
+print("Acne Model berhasil dimuat!")
 
 
 # ==========================================
@@ -120,7 +126,22 @@ def get_skincare_recommendation(skin_type, acne_level):
 
 
 # ==========================================
-# 5. FUNGSI UTAMA SKIN AI
+# 5. FUNGSI PREPROCESSING
+# ==========================================
+
+def preprocess_image(image):
+
+    img = image.convert("RGB")
+    img = img.resize((224, 224))
+
+    arr = np.array(img, dtype=np.float32)
+    arr = np.expand_dims(arr, axis=0)
+
+    return arr
+
+
+# ==========================================
+# 6. FUNGSI UTAMA SKIN AI
 # ==========================================
 
 def skin_ai_app(image):
@@ -129,20 +150,22 @@ def skin_ai_app(image):
         return "Silakan upload foto terlebih dahulu."
 
     try:
-        # Preprocessing mengikuti notebook
-        img = image.convert("RGB")
-        img = img.resize((224, 224))
 
-        arr = np.array(img, dtype=np.float32)
-        arr = np.expand_dims(arr, axis=0)
+        arr = preprocess_image(image)
 
         # Prediksi jenis kulit
         skin_pred = model.predict(arr, verbose=0)[0]
 
-        # Prediksi jerawat
+        # Prediksi tingkat jerawat
         acne_pred = acne_model.predict(arr, verbose=0)[0]
 
-        # Ambil kelas prediksi
+        if len(skin_pred) != len(skin_classes):
+            raise ValueError("Jumlah output model skin type tidak sesuai.")
+
+        if len(acne_pred) != len(acne_classes):
+            raise ValueError("Jumlah output model acne tidak sesuai.")
+
+        # Mengambil kelas dengan nilai prediksi tertinggi
         skin_type = skin_classes[np.argmax(skin_pred)]
         acne_level = acne_classes[np.argmax(acne_pred)]
 
@@ -156,7 +179,7 @@ def skin_ai_app(image):
             acne_level
         )
 
-        # Susun hasil
+        # Hasil analisis
         result = f"""
 # 💗 SKIN AI ANALYSIS
 
@@ -174,7 +197,6 @@ def skin_ai_app(image):
 ---
 
 # 🧴 SKINCARE RECOMMENDATION
-
 """
 
         for key, value in recommendation.items():
@@ -190,10 +212,10 @@ def skin_ai_app(image):
         result += """
 ---
 
-**Catatan:** Hasil ini merupakan estimasi AI untuk tujuan
-edukasi, bukan diagnosis medis. Confidence bukan ukuran
-akurasi medis. Jika memiliki masalah kulit yang berat atau
-menetap, konsultasikan dengan dokter kulit.
+**Catatan:** Hasil ini merupakan estimasi AI untuk
+tujuan edukasi, bukan diagnosis medis.
+Confidence bukan ukuran akurasi medis.
+Konsultasikan dengan dokter kulit jika diperlukan.
 """
 
         return result
@@ -203,7 +225,7 @@ menetap, konsultasikan dengan dokter kulit.
 
 
 # ==========================================
-# 6. TAMPILAN GRADIO
+# 7. TAMPILAN GRADIO
 # ==========================================
 
 custom_css = """
@@ -249,8 +271,8 @@ with gr.Blocks(
     # 💗 SKIN AI
     ### Your Personal Skincare Assistant
 
-    Upload foto wajah untuk mendapatkan
-    prediksi jenis kulit dan kondisi jerawat,
+    Upload foto wajah untuk mendapatkan prediksi
+    jenis kulit dan kondisi jerawat,
     serta rekomendasi skincare.
     """)
 
@@ -284,10 +306,11 @@ with gr.Blocks(
 
 
 # ==========================================
-# 7. JALANKAN APLIKASI
+# 8. JALANKAN APLIKASI
 # ==========================================
 
 if __name__ == "__main__":
+
     port = int(os.environ.get("PORT", 10000))
 
     app.launch(
