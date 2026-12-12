@@ -1,6 +1,5 @@
-
-gradio
-tensorflow
+streamlit
+tensorflow-cpu==2.15.1
 huggingface_hub
-numpy
+numpy<2
 Pillow
